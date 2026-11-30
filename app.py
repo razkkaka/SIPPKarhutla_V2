@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -6,7 +7,6 @@ from typing import List, Optional
 
 import joblib
 import numpy as np
-import pandas as pd
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -17,7 +17,6 @@ from sqlalchemy.orm import Session
 
 import models
 import realtime_service
-import train_model
 from database import Base, SessionLocal, engine, get_db, get_db_info
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -224,7 +223,9 @@ def load_or_train_bundle():
                 return loaded
         except Exception:
             pass
-    return train_model.train_and_save(csv_path=str(CSV_PATH), model_path=str(MODEL_PATH))
+    import train_model
+    target_path = Path("/tmp/sipp_hotspot_model.joblib") if os.getenv("VERCEL") else MODEL_PATH
+    return train_model.train_and_save(csv_path=str(CSV_PATH), model_path=str(target_path))
 
 
 bundle = load_or_train_bundle()
@@ -271,9 +272,9 @@ def build_factor_reason(col: str, val) -> str:
 def compute_prediction(data: dict, data_source: str = "Manual Simulator") -> dict:
     t0 = time.perf_counter()
     cols = bundle["feature_cols"]
-    row_df = pd.DataFrame([{c: data[c] for c in cols}])
-    p_rf = float(bundle["rf_cal"].predict_proba(row_df)[0, 1])
-    p_gb = float(bundle["gb_cal"].predict_proba(row_df)[0, 1])
+    row_arr = np.array([[float(data[c]) for c in cols]], dtype=float)
+    p_rf = float(bundle["rf_cal"].predict_proba(row_arr)[0, 1])
+    p_gb = float(bundle["gb_cal"].predict_proba(row_arr)[0, 1])
     prob = float(np.round(0.45 * p_rf + 0.55 * p_gb, 2))
 
     scores = {}
