@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPP Karhutla — Sistem Informasi Patroli & Prediksi Risiko AI Realtime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <section id="loginView" class="login-overlay">
+    <div class="login-shell">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SIPP Karhutla</div>
+          <div class="brand-sub">Sistem Informasi Patroli · Realtime &amp; DB</div>
+        </div>
+      </div>
+
+      <h1 class="login-title">Selamat datang</h1>
+      <p class="login-subtitle">Masuk ke pusat informasi patroli Karhutla</p>
+
+      <div class="role-segmented" id="roleSelector">
+        <button type="button" class="role-btn active" data-role="Petugas" data-name="MA Regu 03" data-email="regu03.manggala@kehutanan.go.id">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Petugas
+        </button>
+        <button type="button" class="role-btn" data-role="Dinas" data-name="Admin Dinas Kehutanan" data-email="operator.dinas@riau.go.id">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          Dinas
+        </button>
+        <button type="button" class="role-btn" data-role="BPBD" data-name="Posko BPBD Siak" data-email="posko.bpbd@siak.go.id">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+          BPBD
+        </button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">Email atau nama pengguna</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <input id="loginEmail" type="email" class="text-input with-icon" value="regu03.manggala@kehutanan.go.id" placeholder="nama@instansi.go.id" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Kata sandi</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </span>
+            <input id="loginPassword" type="password" class="text-input with-icon" value="sippkarhutla2026" placeholder="Masukkan kata sandi" required />
+          </div>
+        </div>
+
+        <div class="login-row">
+          <label class="checkbox-label">
+            <input type="checkbox" checked />
+            <span>Ingat saya</span>
+          </label>
+          <button type="button" class="link-btn" id="forgotBtn">Lupa kata sandi?</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          <span>Masuk ke SIPP</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </form>
+
+      <div class="security-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span>Akses terenkripsi dan dilindungi sistem pemerintah</span>
+      </div>
+
+      <div class="login-footer">
+        Kementerian Lingkungan Hidup dan Kehutanan · Versi 3.0.0 (Realtime &amp; SQL Database)
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="brand-icon small">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="topbar-brand-name">SIPP Karhutla</div>
+          </div>
+          <span class="topbar-patrol-pill" id="patrolStatePill">
+            <span class="pulse-dot"></span>
+            <span id="patrolStateText">PATROLI AKTIF</span>
+          </span>
+        </div>
+
+        <nav class="nav-tabs" id="mainNav">
+          <button type="button" class="nav-tab active" data-tab="mapTab">Peta Risiko &amp; AI</button>
+          <button type="button" class="nav-tab" data-tab="patrolTab">
+            <span>Pencatatan Patroli</span>
+            <span id="offlineBadge" class="nav-badge warn hidden">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="auditTab">
+            <span>Riwayat &amp; Audit Log</span>
+            <span id="auditBadge" class="nav-badge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="modelTab">Model, Database &amp; API</button>
+        </nav>
+
+        <div class="topbar-right">
+          <button type="button" id="networkToggleBtn" class="status-toggle-pill online" title="Klik untuk simulasi area blank spot (offline)">
+            <span class="status-dot"></span>
+            <span id="networkStatusText">ONLINE</span>
+          </button>
+          <div class="user-chip">
+            <span class="user-avatar" id="userAvatar">P</span>
+            <span id="userDisplay">MA Regu 03 · Petugas</span>
+          </div>
+          <button type="button" id="logoutBtn" class="logout-btn">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <div id="offlineBanner" class="offline-banner hidden">
+        <span>Mode Offline Aktif (Simulasi Blank Spot Lahan Gambut) — Catatan patroli disimpan ke antrean lokal perangkat hingga sinyal kembali.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="bannerGoOnlineBtn">Pulihkan Koneksi</button>
+      </div>
+
+      <section id="mapTab" class="tab-panel">
+        <div class="realtime-bar">
+          <div class="realtime-left">
+            <span id="realtimeLiveBadge" class="live-badge live">
+              <span class="status-dot"></span>
+              <span id="realtimeBadgeText">LIVE · OPEN-METEO &amp; NASA</span>
+            </span>
+            <span id="dbEnginePill" class="db-badge mono">DB: SQLite Connected</span>
+            <span class="realtime-meta">
+              Sinkron terakhir: <strong id="realtimeLastSync" class="tabular-nums">-</strong> ·
+              Sumber: <span id="realtimeSourceSummary">Memuat...</span>
+            </span>
+          </div>
+          <div class="realtime-actions">
+            <label class="autosync-toggle">
+              <input type="checkbox" id="autoSyncToggle" checked />
+              <span>Auto-Sync 5 mnt</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="syncRealtimeBtn">
+              Sinkron Data Realtime
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Zona Risiko Tinggi</div>
+              <div class="kpi-value tabular-nums" id="kpiHighCount">-</div>
+              <div class="kpi-sub">Sektor prioritas patroli harian</div>
+            </div>
+            <div class="kpi-icon red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Skor Sektor Terpilih</div>
+              <div class="kpi-value tabular-nums" id="kpiSelectedProb">-</div>
+              <div class="kpi-sub" id="kpiSelectedName">Memuat sektor...</div>
+            </div>
+            <div class="kpi-icon amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2v4"></path>
+                <path d="m16.2 7.8 2.9-2.9"></path>
+                <path d="M18 12h4"></path>
+                <path d="m16.2 16.2 2.9 2.9"></path>
+                <path d="M12 18v4"></path>
+                <path d="m4.9 19.1 2.9-2.9"></path>
+                <path d="M2 12h4"></path>
+                <path d="m4.9 4.9 2.9 2.9"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Rekaman Database</div>
+              <div class="kpi-value tabular-nums" id="kpiDbRecords">-</div>
+              <div class="kpi-sub" id="kpiDbSub">Observasi realtime &amp; prediksi tersimpan</div>
+            </div>
+            <div class="kpi-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                <path d="M3 12A9 3 0 0 0 21 12"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Verifikasi Lapangan</div>
+              <div class="kpi-value tabular-nums" id="kpiAuditCount">0</div>
+              <div class="kpi-sub">Tercatat ke tabel audit_logs</div>
+            </div>
+            <div class="kpi-icon pine">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Layar 2 · Peta Risiko Titik Kebakaran &amp; Patroli Aktif</h2>
+                <p class="card-subtitle">Data cuaca realtime Open-Meteo &amp; hotspot NASA tersimpan otomatis ke database relasional</p>
+              </div>
+              <span class="mono" style="font-size:11.5px; color:var(--emerald-700); background:var(--emerald-50); padding:5px 10px; border-radius:8px; font-weight:700;">POST /api/v1/risk/predict</span>
+            </div>
+
+            <div class="sector-chips" id="sectorChips"></div>
+
+            <div class="map-stage">
+              <div id="map"></div>
+              <div class="map-telemetry-bar">
+                <div class="telemetry-item">
+                  <div class="telemetry-label">Durasi</div>
+                  <div class="telemetry-val tabular-nums" id="patrolTimer">01:24:18</div>
+                </div>
+                <div class="telemetry-item">
+                  <div class="telemetry-label">Jarak</div>
+                  <div class="telemetry-val tabular-nums" id="patrolDistance">4.7 km</div>
+                </div>
+                <div class="telemetry-item">
+                  <div class="telemetry-label">GPS</div>
+                  <div class="telemetry-val accent" id="gpsAccuracy">Akurat</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="map-footer-bar">
+              <div class="patrol-meta-row">
+                <span class="patrol-recording" id="patrolRecordingLabel">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span id="routeStatusText">Rute sedang direkam · MA Regu 03</span>
+                </span>
+                <span class="gps-counter tabular-nums" id="gpsPointsCounter">47 titik GPS tersimpan</span>
+              </div>
+
+              <div class="map-actions-grid">
+                <button type="button" class="btn btn-primary" id="openFindingModalBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 5v14"></path>
+                    <path d="M5 12h14"></path>
+                  </svg>
+                  CATAT TEMUAN
+                </button>
+                <button type="button" class="btn btn-outline-muted" id="togglePatrolBtn">AKHIRI PATROLI</button>
+                <button type="button" class="btn btn-outline-muted" id="recenterMapBtn">RESET PETA</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-stack">
+            <div class="card">
+              <div class="card-header">
+                <span class="status-pill tinggi" id="resultStatusPill">● TERDETEKSI RISIKO</span>
+                <span class="alert-badge siaga" id="alertBadge">Siaga Tinggi</span>
+              </div>
+
+              <div class="card-body">
+                <div class="source-strip">
+                  <span><strong>Sumber Data:</strong> <span id="resultDataSource">Memuat...</span></span>
+                  <span class="mono" style="font-size:11px; color:var(--emerald-700);">Tersimpan di DB</span>
+                </div>
+
+                <div class="score-hero">
+                  <div class="score-icon-box tinggi" id="scoreIconBox">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="score-headline" id="scoreHeadline">Indikasi Risiko Kebakaran Tinggi</div>
+                    <div class="score-subline">
+                      Probabilitas model <span id="probValue" class="score-percent-inline tinggi tabular-nums">-</span>
+                      · <span id="riskLevelText" style="font-weight:700;">-</span>
+                      · <span id="latencyBadge" class="mono" style="font-size:11.5px; color:var(--text-muted);">- ms</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="risk-meter-wrap">
+                  <div class="risk-meter-track">
+                    <div id="riskMeterFill" class="risk-meter-fill tinggi" style="width:10%;"></div>
+                    <div id="thresholdMarker" class="threshold-marker" style="left:34%;" title="Ambang deteksi operasional 34%"></div>
+                  </div>
+                  <div class="risk-meter-labels">
+                    <span>0%</span>
+                    <span id="thresholdLabelText">Ambang deteksi 34%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                <div class="meta-two-col">
+                  <div class="meta-box">
+                    <span class="meta-box-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="meta-box-label">Lokasi Sektor</div>
+                      <div class="meta-box-val" id="metaLocation">KAB-001 (Kec. Sungai Apit)</div>
+                    </div>
+                  </div>
+                  <div class="meta-box">
+                    <span class="meta-box-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="meta-box-label">Waktu Pembaruan</div>
+                      <div class="meta-box-val tabular-nums" id="metaUpdatedAt">-</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="factors-section-title">3 Faktor Pendorong Utama (Explainable AI)</div>
+                <div class="factors-list" id="factorsList"></div>
+
+                <div class="hitl-box">
+                  <span class="hitl-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                      <path d="M12 9v4"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="hitl-title">AI bukan keputusan akhir</div>
+                    <div class="hitl-desc">Skor risiko bersifat probabilistik. Temuan wajib diverifikasi oleh petugas di lapangan sebelum pengerahan regu.</div>
+                  </div>
+                </div>
+
+                <div class="hitl-actions">
+                  <button type="button" class="btn btn-danger btn-full" id="openAlertModalBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                      <path d="M12 9v4"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                    KIRIM PERINGATAN
+                  </button>
+                  <button type="button" class="btn btn-outline-green btn-full" id="openVerifyModalBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    VERIFIKASI LAPANGAN
+                  </button>
+                </div>
+
+                <div id="verifyFeedbackBanner" class="verify-feedback hidden"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Simulator Skenario &amp; Override Parameter</h2>
+                  <p class="card-subtitle">Terisi otomatis dari data realtime; geser slider untuk simulasi skenario kemarau</p>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="preset-row">
+                  <button type="button" class="preset-btn" data-preset="ekstrem">Simulasi Kemarau Ekstrem</button>
+                  <button type="button" class="preset-btn" data-preset="waspada">Simulasi Gambut Waspada</button>
+                  <button type="button" class="preset-btn" data-preset="hujan">Simulasi Hujan Deras</button>
+                  <button type="button" class="preset-btn" id="restoreLivePresetBtn">Kembali ke Data Realtime</button>
+                </div>
+
+                <div class="sim-grid">
+                  <div class="sim-item-full">
+                    <label class="field-label" for="simRegionId">ID &amp; Nama Wilayah</label>
+                    <input id="simRegionId" type="text" class="text-input" value="KAB-001 (Kec. Sungai Apit)" />
+                  </div>
+
+                  <div class="sim-item-full">
+                    <span class="field-label">Jenis Tutupan Lahan (peat)</span>
+                    <div class="peat-toggle" id="peatToggle">
+                      <button type="button" class="peat-opt active" data-peat="1">1 · Lahan Gambut</button>
+                      <button type="button" class="peat-opt" data-peat="0">0 · Lahan Mineral</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="slider-header">
+                      <span class="slider-label">Hari Tanpa Hujan</span>
+                      <span class="slider-value tabular-nums" id="valDays">12 hari</span>
+                    </div>
+                    <input id="simDays" type="range" min="0" max="35" step="1" value="12" />
+                  </div>
+
+                  <div>
+                    <div class="slider-header">
+                      <span class="slider-label">Titik Panas 7 Hari</span>
+                      <span class="slider-value tabular-nums" id="valHotspots">4 titik</span>
+                    </div>
+                    <input id="simHotspots" type="range" min="0" max="15" step="1" value="4" />
+                  </div>
+
+                  <div>
+                    <div class="slider-header">
+                      <span class="slider-label">Suhu Siang (°C)</span>
+                      <span class="slider-value tabular-nums" id="valTemp">33.2 °C</span>
+                    </div>
+                    <input id="simTemp" type="range" min="24" max="42" step="0.1" value="33.2" />
+                  </div>
+
+                  <div>
+                    <div class="slider-header">
+                      <span class="slider-label">Kelembapan (%)</span>
+                      <span class="slider-value tabular-nums" id="valHumidity">58%</span>
+                    </div>
+                    <input id="simHumidity" type="range" min="25" max="98" step="1" value="58" />
+                  </div>
+
+                  <div class="sim-item-full">
+                    <div class="slider-header">
+                      <span class="slider-label">Curah Hujan Harian (mm)</span>
+                      <span class="slider-value tabular-nums" id="valRain">0.8 mm</span>
+                    </div>
+                    <input id="simRain" type="range" min="0" max="40" step="0.2" value="0.8" />
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-full" id="runPredictBtn">
+                  Jalankan Prediksi AI &amp; Simpan ke Database
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="patrolTab" class="tab-panel hidden">
+        <div class="two-col-view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Form Pencatatan Temuan Patroli (F-06)</h2>
+                <p class="card-subtitle">Tersimpan langsung ke tabel patrol_logs atau antrean offline saat blank spot</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="patrolForm">
+                <div class="field-group">
+                  <label class="field-label" for="patrolRegion">Sektor Patroli</label>
+                  <select id="patrolRegion" class="select-input">
+                    <option value="KAB-001 (Kec. Sungai Apit)">KAB-001 (Kec. Sungai Apit)</option>
+                    <option value="KAB-002 (Desa Teluk Lanus)">KAB-002 (Desa Teluk Lanus)</option>
+                    <option value="KAB-003 (Sektor Pelalawan)">KAB-003 (Sektor Pelalawan)</option>
+                    <option value="KAB-004 (Kec. Siak Kecil)">KAB-004 (Kec. Siak Kecil)</option>
+                    <option value="KAB-005 (Kec. Bunga Raya)">KAB-005 (Kec. Bunga Raya)</option>
+                  </select>
+                </div>
+
+                <div class="sim-grid">
+                  <div>
+                    <label class="field-label" for="patrolLat">Latitude GPS</label>
+                    <input id="patrolLat" type="number" step="0.0001" class="text-input tabular-nums" value="1.1182" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="patrolLng">Longitude GPS</label>
+                    <input id="patrolLng" type="number" step="0.0001" class="text-input tabular-nums" value="102.1548" required />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="patrolCondition">Kondisi Lahan di Lapangan</label>
+                  <select id="patrolCondition" class="select-input">
+                    <option value="Lahan Gambut Kering">Lahan Gambut Kering (Rawan Sulutan)</option>
+                    <option value="Terdeteksi Asap / Bara Permukaan">Terdeteksi Asap / Bara Permukaan</option>
+                    <option value="Sekat Kanal Menyusut">Sekat Kanal Menyusut</option>
+                    <option value="Lahan Basah / Aman">Lahan Basah / Aman</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="patrolNotes">Catatan Lapangan Regu</label>
+                  <textarea id="patrolNotes" rows="3" class="textarea-input" placeholder="Tuliskan kondisi serasah, sumber air terdekat, atau indikasi pembakaran..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Simpan Catatan Patroli</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Antrean Offline &amp; Tabel Database patrol_logs</h2>
+                <p class="card-subtitle">Endpoint: <span class="mono">POST /api/v1/patrol/sync</span></p>
+              </div>
+              <button type="button" class="btn btn-outline-green btn-sm" id="syncOfflineBtn">Sinkronkan Antrean</button>
+            </div>
+            <div class="card-body">
+              <div id="offlineQueueBox" class="queue-card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+                  <strong style="color:var(--amber-800); font-size:13px;" id="offlineQueueTitle">0 catatan menunggu sinkronisasi</strong>
+                  <span style="font-size:11px; font-weight:700; color:var(--amber-800);">LOCAL STORAGE</span>
+                </div>
+                <div id="offlineQueueList" style="display:flex; flex-direction:column; gap:6px; font-size:12.5px;"></div>
+              </div>
+
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Regu &amp; Sektor</th>
+                      <th>Kondisi</th>
+                      <th>Catatan</th>
+                      <th>Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patrolLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="auditTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Riwayat Verifikasi Lapangan &amp; Tabel Database audit_logs (F-05)</h2>
+              <p class="card-subtitle">Rekam jejak keputusan manusia terhadap setiap rekomendasi probabilistik AI di database relasional</p>
+            </div>
+            <div class="preset-row" style="margin-bottom:0;" id="auditFilterRow">
+              <button type="button" class="preset-btn active" data-filter="ALL">Semua</button>
+              <button type="button" class="preset-btn" data-filter="VERIFIKASI_RAWAN">Terverifikasi Rawan</button>
+              <button type="button" class="preset-btn" data-filter="VERIFIKASI_AMAN">False Alarm</button>
+              <button type="button" class="preset-btn" data-filter="KIRIM_PERINGATAN">Peringatan BPBD</button>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Waktu</th>
+                  <th>Wilayah</th>
+                  <th>Skor AI</th>
+                  <th>Status Siaga</th>
+                  <th>Keputusan Manusia</th>
+                  <th>Petugas</th>
+                  <th>Catatan Verifikasi</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="modelTab" class="tab-panel hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Recall (Target &ge; 90%)</div>
+              <div class="kpi-value tabular-nums" id="mRecall">-</div>
+              <div class="kpi-sub" id="mFnr">FNR: -</div>
+            </div>
+            <div class="kpi-icon green">✓</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Precision (Target &ge; 75%)</div>
+              <div class="kpi-value tabular-nums" id="mPrecision">-</div>
+              <div class="kpi-sub" id="mF1">F1-Score: -</div>
+            </div>
+            <div class="kpi-icon pine">✓</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">False Positive Rate (&le; 25%)</div>
+              <div class="kpi-value tabular-nums" id="mFpr">-</div>
+              <div class="kpi-sub" id="mAcc">Accuracy: -</div>
+            </div>
+            <div class="kpi-icon amber">✓</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">ROC-AUC &amp; Threshold</div>
+              <div class="kpi-value tabular-nums" id="mAuc">-</div>
+              <div class="kpi-sub" id="mDataset">Dataset: 6.000 baris</div>
+            </div>
+            <div class="kpi-icon green">AI</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Status Database Relasional (SQLAlchemy ORM)</h2>
+              <p class="card-subtitle" id="dbDetailHeader">Engine: SQLite / PostgreSQL Ready · 5 Tabel Ternormalisasi</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline-green btn-sm" id="refreshDbHistoryBtn">Muat Ulang Database</button>
+              <a href="/docs" target="_blank" class="btn btn-primary btn-sm">Buka Swagger UI (/docs)</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="db-stats-grid">
+              <div class="db-stat-box">
+                <div class="db-stat-table mono">regions</div>
+                <div class="db-stat-count tabular-nums" id="dbCountRegions">0</div>
+                <div class="db-stat-desc">Master 5 sektor poligon Riau</div>
+              </div>
+              <div class="db-stat-box">
+                <div class="db-stat-table mono">realtime_observations</div>
+                <div class="db-stat-count tabular-nums" id="dbCountObs">0</div>
+                <div class="db-stat-desc">Tarikan Open-Meteo &amp; NASA</div>
+              </div>
+              <div class="db-stat-box">
+                <div class="db-stat-table mono">prediction_logs</div>
+                <div class="db-stat-count tabular-nums" id="dbCountPred">0</div>
+                <div class="db-stat-desc">Riwayat skor risiko AI</div>
+              </div>
+              <div class="db-stat-box">
+                <div class="db-stat-table mono">audit_logs</div>
+                <div class="db-stat-count tabular-nums" id="dbCountAudit">0</div>
+                <div class="db-stat-desc">Verifikasi manusia (HITL)</div>
+              </div>
+              <div class="db-stat-box">
+                <div class="db-stat-table mono">patrol_logs</div>
+                <div class="db-stat-count tabular-nums" id="dbCountPatrol">0</div>
+                <div class="db-stat-desc">Temuan patroli &amp; offline sync</div>
+              </div>
+            </div>
+
+            <div class="factors-section-title">Riwayat Prediksi &amp; Tarikan Data Realtime Terbaru (Tabel prediction_logs)</div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Wilayah</th>
+                    <th>Cuaca &amp; Hotspot</th>
+                    <th>Skor AI</th>
+                    <th>Status Siaga</th>
+                    <th>Sumber Data</th>
+                  </tr>
+                </thead>
+                <tbody id="predictionHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Komparasi Evaluasi Model (train_model.py)</h2>
+                <p class="card-subtitle">Perbandingan baseline LKP 6 terhadap Calibrated Ensemble final</p>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pendekatan Model</th>
+                    <th>Th</th>
+                    <th>Recall</th>
+                    <th>Precision</th>
+                    <th>FPR</th>
+                    <th>F1</th>
+                  </tr>
+                </thead>
+                <tbody id="modelComparisonBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Inspector Kontrak API LKP 6</h2>
+                <p class="card-subtitle">Payload Request &amp; Response JSON aktual terakhir</p>
+              </div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div class="factors-section-title">Request JSON (POST /api/v1/risk/predict)</div>
+                <pre class="code-block mono" id="liveReqJson">{}</pre>
+              </div>
+              <div>
+                <div class="factors-section-title">Response JSON</div>
+                <pre class="code-block mono" id="liveResJson">{}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="verifyModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="card-title">Verifikasi Lapangan (Human-in-the-Loop)</h3>
+          <p class="card-subtitle" id="verifyModalRegion">KAB-001 (Kec. Sungai Apit)</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="verifyModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="verify-option-grid">
+          <button type="button" class="verify-choice active-rawan" id="choiceRawan" data-vtype="VERIFIKASI_RAWAN">
+            <div style="font-weight:800; font-size:13.5px; color:var(--danger-700);">Benar Rawan</div>
+            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">Lahan kering / ada indikasi potensi kebakaran sesuai skor AI</div>
+          </button>
+          <button type="button" class="verify-choice" id="choiceAman" data-vtype="VERIFIKASI_AMAN">
+            <div style="font-weight:800; font-size:13.5px; color:var(--emerald-700);">False Alarm / Aman</div>
+            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">Kondisi fisik aman, jadikan umpan balik perbaikan model</div>
+          </button>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="verifyNoteInput">Catatan Verifikasi Petugas</label>
+          <textarea id="verifyNoteInput" rows="3" class="textarea-input" placeholder="Contoh: Cek langsung di batas kanal utara, serasah kering dan suhu lapangan tinggi."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-muted" data-close-modal="verifyModal">Batal</button>
+        <button type="button" class="btn btn-primary" id="submitVerifyBtn">Simpan Verifikasi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="card-title" style="color:var(--danger-700);">Konfirmasi Eskalasi Peringatan Siaga</h3>
+          <p class="card-subtitle" id="alertModalRegion">KAB-001 (Kec. Sungai Apit)</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="alertModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="hitl-box">
+          <div>
+            <div class="hitl-title">Konfirmasi Pertanggungjawaban Manusia</div>
+            <div class="hitl-desc">Peringatan ini akan diteruskan ke Posko Komandan Daops Manggala Agni, Dinas Kehutanan, dan BPBD Kabupaten dengan identitas petugas Anda.</div>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="alertNoteInput">Instruksi / Keterangan Eskalasi</label>
+          <textarea id="alertNoteInput" rows="3" class="textarea-input" placeholder="Contoh: Mohon siapkan regu tambahan dan pompa air di sektor Sungai Apit."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-muted" data-close-modal="alertModal">Batal</button>
+        <button type="button" class="btn btn-danger" id="submitAlertBtn">Kirim Peringatan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="findingModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="card-title">Catat Temuan Cepat Patroli</h3>
+          <p class="card-subtitle">Tersimpan langsung ke database relasional atau antrean offline otomatis</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="findingModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="quickCondition">Kondisi Temuan</label>
+          <select id="quickCondition" class="select-input">
+            <option value="Lahan Gambut Kering">Lahan Gambut Kering</option>
+            <option value="Indikasi Bara / Asap Tipis">Indikasi Bara / Asap Tipis</option>
+            <option value="Sekat Kanal Kering">Sekat Kanal Kering</option>
+            <option value="Kondisi Aman Terkendali">Kondisi Aman Terkendali</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="quickNote">Catatan Singkat</label>
+          <textarea id="quickNote" rows="3" class="textarea-input" placeholder="Tuliskan detail lokasi atau kondisi tutupan lahan..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-muted" data-close-modal="findingModal">Batal</button>
+        <button type="button" class="btn btn-primary" id="submitQuickFindingBtn">Simpan Temuan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.py[cod]
+.env
+sipp_karhutla.db
+.DS_Store
+.git/
